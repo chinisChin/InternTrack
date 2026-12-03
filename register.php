@@ -7,23 +7,9 @@ require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/auth.php';   // session + require_guest()
 require_once __DIR__ . '/includes/db.php';     // MySQLi connection
 require_once __DIR__ . '/includes/csrf.php';
+require_once __DIR__ . '/includes/validation.php'; // Same field rules as profile editing.
 
 require_guest(); // A logged-in user does not need another account.
-
-/** Bootstrap's is-invalid class for a field that failed server validation. */
-function invalid_class(array $errors, string $key): string
-{
-    return isset($errors[$key]) ? ' is-invalid' : '';
-}
-
-/** Print the Bootstrap feedback block next to a failed field. */
-function invalid_feedback(array $errors, string $key): void
-{
-    if (isset($errors[$key])) {
-        // Escaped because the message can mention user-supplied values.
-        echo '<div class="invalid-feedback">' . e($errors[$key]) . '</div>';
-    }
-}
 
 // Sticky values for a re-rendered form. Passwords are deliberately absent here.
 $v = [
@@ -52,79 +38,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $v['role'] = 'Student';
     }
 
-    // Rule 11: names, company name and course are stored uppercased (UTF-8 safe).
-    $v['first_name'] = upper((string)($_POST['first_name'] ?? ''));
-    $v['last_name']  = upper((string)($_POST['last_name'] ?? ''));
-    if ($v['first_name'] === '') {
-        $errors['first_name'] = 'First name is required.';
-    } elseif (mb_strlen($v['first_name'], 'UTF-8') > 50) {
-        $errors['first_name'] = 'First name must be 50 characters or fewer.';
-    }
-    if ($v['last_name'] === '') {
-        $errors['last_name'] = 'Last name is required.';
-    } elseif (mb_strlen($v['last_name'], 'UTF-8') > 50) {
-        $errors['last_name'] = 'Last name must be 50 characters or fewer.';
-    }
+    // Shared rules keep registration and profile editing identical (Rule 11 included).
+    $v['first_name'] = validate_upper_required($_POST, 'first_name', 'First name', $errors, 50);
+    $v['last_name']  = validate_upper_required($_POST, 'last_name',  'Last name',  $errors, 50);
 
     if ($v['role'] === 'Student') {
-        $v['course'] = upper((string)($_POST['course'] ?? ''));
-        if ($v['course'] === '') {
-            $errors['course'] = 'Course is required.';
-        } elseif (mb_strlen($v['course'], 'UTF-8') > 10) {
-            $errors['course'] = 'Use a short abbreviation (10 characters or fewer).';
-        }
-
-        $v['year_level'] = (string)($_POST['year_level'] ?? '');
-        if (!in_array($v['year_level'], ['1st', '2nd', '3rd', '4th', '5th'], true)) {
-            $errors['year_level'] = 'Choose a valid year level.';
-            $v['year_level'] = '';
-        }
+        $v['course']     = validate_upper_required($_POST, 'course', 'Course', $errors, 10);
+        $v['year_level'] = validate_year_level($_POST, $errors);
     } else {
-        $v['company_name'] = upper((string)($_POST['company_name'] ?? ''));
-        if ($v['company_name'] === '') {
-            $errors['company_name'] = 'Company name is required.';
-        } elseif (mb_strlen($v['company_name'], 'UTF-8') > 100) {
-            $errors['company_name'] = 'Company name must be 100 characters or fewer.';
-        }
-
-        $v['job_title'] = trim((string)($_POST['job_title'] ?? ''));
-        if (mb_strlen($v['job_title'], 'UTF-8') > 80) {
-            $errors['job_title'] = 'Job title must be 80 characters or fewer.';
-        }
-        $v['industry'] = trim((string)($_POST['industry'] ?? ''));
-        if (mb_strlen($v['industry'], 'UTF-8') > 60) {
-            $errors['industry'] = 'Industry must be 60 characters or fewer.';
-        }
-        $v['location'] = trim((string)($_POST['location'] ?? ''));
-        if (mb_strlen($v['location'], 'UTF-8') > 100) {
-            $errors['location'] = 'Location must be 100 characters or fewer.';
-        }
-        $v['website'] = trim((string)($_POST['website'] ?? ''));
-        if (mb_strlen($v['website'], 'UTF-8') > 150) {
-            $errors['website'] = 'Website must be 150 characters or fewer.';
-        } elseif ($v['website'] !== '') {
-            // Only http(s) URLs are allowed; this blocks javascript: and other schemes.
-            $scheme = strtolower((string)(parse_url($v['website'], PHP_URL_SCHEME) ?? ''));
-            if (!in_array($scheme, ['http', 'https'], true)
-                || filter_var($v['website'], FILTER_VALIDATE_URL) === false) {
-                $errors['website'] = 'Enter a valid http:// or https:// URL.';
-            }
-        }
+        $v['company_name'] = validate_upper_required($_POST, 'company_name', 'Company name', $errors, 100);
+        $v['job_title']    = validate_optional_text($_POST, 'job_title', 'Job title', $errors, 80);
+        $v['industry']     = validate_optional_text($_POST, 'industry', 'Industry', $errors, 60);
+        $v['location']     = validate_optional_text($_POST, 'location', 'Location', $errors, 100);
+        $v['website']      = validate_website($_POST, $errors);
     }
 
-    // Optional phone: digits, spaces, +, -, () and 7–20 characters (Spec §8.9).
-    $v['phone'] = trim((string)($_POST['phone'] ?? ''));
-    if ($v['phone'] !== '' && preg_match('/^[0-9 +()\-]{7,20}$/', $v['phone']) !== 1) {
-        $errors['phone'] = 'Use 7–20 characters: digits, spaces, +, - or parentheses.';
-    }
-
-    // Emails are normalised to lowercase so the UNIQUE constraint is consistent.
-    $v['email'] = mb_strtolower(trim((string)($_POST['email'] ?? '')), 'UTF-8');
-    if ($v['email'] === '' || filter_var($v['email'], FILTER_VALIDATE_EMAIL) === false) {
-        $errors['email'] = 'Enter a valid email address.';
-    } elseif (mb_strlen($v['email'], 'UTF-8') > 100) {
-        $errors['email'] = 'Email must be 100 characters or fewer.';
-    }
+    $v['phone'] = validate_phone($_POST, $errors);
+    $v['email'] = validate_email($_POST, $errors);
 
     // Passwords are never put in $v: they must never be repopulated into HTML.
     $password = (string)($_POST['password'] ?? '');
