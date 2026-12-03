@@ -19,6 +19,18 @@ function redirect(string $path): void
     exit;
 }
 
+/** Role-aware landing page. Guests fall back to login. */
+function home_path(): string
+{
+    if (($_SESSION['role'] ?? '') === 'Student') {
+        return 'student/positions.php';
+    }
+    if (($_SESSION['role'] ?? '') === 'Employer') {
+        return 'employer/positions.php';
+    }
+    return 'login.php';
+}
+
 /** Queue a one-time Bootstrap alert in the session (Post/Redirect/Get pattern). */
 function flash_set(string $type, string $message): void
 {
@@ -93,6 +105,59 @@ function format_date(?string $value, string $format = 'M j, Y'): string
     return $timestamp === false ? '—' : date($format, $timestamp);
 }
 
+/**
+ * Render a simple, safe subset of description formatting.
+ * Escapes first, then allows only "## " headings and "- " bullet lists.
+ */
+function render_description(string $text): string
+{
+    $escaped = e($text);
+    $lines = preg_split('/\r\n|\r|\n/', $escaped);
+    $html = '';
+    $inList = false;
+
+    foreach ($lines as $line) {
+        $trimmed = trim($line);
+        if ($trimmed === '') {
+            if ($inList) {
+                $html .= '</ul>';
+                $inList = false;
+            }
+            continue;
+        }
+
+        if (strpos($trimmed, '## ') === 0) {
+            if ($inList) {
+                $html .= '</ul>';
+                $inList = false;
+            }
+            $html .= '<h6 class="fw-semibold mt-3 mb-1">' . substr($trimmed, 3) . '</h6>';
+            continue;
+        }
+
+        if (strpos($trimmed, '- ') === 0) {
+            if (!$inList) {
+                $html .= '<ul class="mb-2">';
+                $inList = true;
+            }
+            $html .= '<li>' . substr($trimmed, 2) . '</li>';
+            continue;
+        }
+
+        if ($inList) {
+            $html .= '</ul>';
+            $inList = false;
+        }
+        $html .= '<p class="mb-2">' . $trimmed . '</p>';
+    }
+
+    if ($inList) {
+        $html .= '</ul>';
+    }
+
+    return $html;
+}
+
 /** Stop with a friendly 403/404 page rendered with the site's own header and footer. */
 function abort(int $code, string $message = ''): void
 {
@@ -112,11 +177,19 @@ function abort(int $code, string $message = ''): void
 
     echo '<div class="row justify-content-center"><div class="col-lg-8 col-xl-7">'
        . '<div class="card shadow-sm"><div class="card-body text-center py-5">'
+       . '<div class="mb-3 d-flex justify-content-center">';
+    // Use the shared brand partial so the error page carries the same lockup as every page.
+    require __DIR__ . '/brand.php';
+    echo '</div>'
        . '<p class="display-6 fw-bold text-primary mb-2">' . $code . '</p>'
        . '<h1 class="h4 mb-3">' . e($pageTitle) . '</h1>'
        . '<p class="text-secondary mb-4">' . e($message) . '</p>'
-       . '<a class="btn btn-primary" href="' . e(BASE_URL . '/dashboard.php') . '">Back to dashboard</a>'
-       . '</div></div></div></div>';
+       . '<div class="d-flex flex-wrap justify-content-center gap-2">'
+       . '<a class="btn btn-primary" href="' . e(BASE_URL . '/' . home_path()) . '">'
+       . '<i class="bi bi-house me-1" aria-hidden="true"></i>Back to home</a>'
+       . '<a class="btn btn-outline-secondary" href="' . e(BASE_URL . '/index.php') . '">'
+       . '<i class="bi bi-arrow-right-circle me-1" aria-hidden="true"></i>Go to start</a>'
+       . '</div></div></div></div></div>';
 
     require_once __DIR__ . '/footer.php';
     exit;

@@ -52,11 +52,6 @@ if ($alreadyApplied) {
     apply_fail('You have already applied to this position.', $positionId);
 }
 
-$notes = trim((string)($_POST['notes'] ?? ''));
-if (mb_strlen($notes, 'UTF-8') > 2000) {
-    apply_fail('Notes must be 2000 characters or fewer.', $positionId);
-}
-
 // 4. Validate the upload: error code, real uploaded file, size, extension, MIME and magic bytes.
 if (!isset($_FILES['resume']) || is_array($_FILES['resume']['error'] ?? null)) {
     apply_fail('Choose a PDF resume.', $positionId);
@@ -92,12 +87,12 @@ if (!move_uploaded_file($file['tmp_name'], $destination)) {
 }
 $relativePath = 'resumes/' . $filename; // Stored relative to RESUME_DIR's parent (storage/).
 
-// 6. Insert the application. The DB default sets current_status = 'Applied'.
+// 6. Insert the application. Notes are added later on My Applications, so notes stay NULL.
 try {
     $insert = db()->prepare(
-        'INSERT INTO applications (student_id, position_id, resume_path, notes) VALUES (?, ?, ?, ?)'
+        'INSERT INTO applications (student_id, position_id, resume_path) VALUES (?, ?, ?)'
     );
-    $insert->bind_param('iiss', $studentId, $positionId, $relativePath, $notes);
+    $insert->bind_param('iis', $studentId, $positionId, $relativePath);
     $insert->execute();
     $insert->close();
 } catch (mysqli_sql_exception $e) {

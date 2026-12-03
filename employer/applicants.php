@@ -96,7 +96,7 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
         </div>
     <?php else: ?>
-        <form method="get" action="<?= e(BASE_URL . '/employer/applicants.php') ?>" class="row g-2 mb-4">
+        <form method="get" action="<?= e(BASE_URL . '/employer/applicants.php') ?>" class="row g-2 mb-4 align-items-end">
             <div class="col-sm-6 col-md-5">
                 <label for="position_id" class="form-label small mb-1">Position</label>
                 <select class="form-select form-select-sm" id="position_id" name="position_id">
@@ -120,9 +120,9 @@ require_once __DIR__ . '/../includes/header.php';
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-sm-12 col-md-3 d-flex align-items-end gap-2">
+            <div class="col-auto ms-auto d-flex gap-2">
                 <button type="submit" class="btn btn-primary btn-sm">
-                    <i class="bi bi-funnel me-1" aria-hidden="true"></i>Apply filters
+                    <i class="bi bi-funnel me-1" aria-hidden="true"></i>Apply filter
                 </button>
                 <a class="btn btn-outline-secondary btn-sm"
                    href="<?= e(BASE_URL . '/employer/applicants.php') ?>">Clear</a>

@@ -9,7 +9,7 @@ require_login();
 require_role('Employer');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-    redirect('positions.php'); // A GET must never change a position.
+    redirect('employer/positions.php'); // A GET must never change a position.
 }
 
 csrf_check(); // Closing changes state, so the POST needs the session token.
@@ -18,7 +18,7 @@ $positionId = (int)($_POST['position_id'] ?? 0);
 $accountId = (int)$_SESSION['account_id']; // Ownership comes from the session, not the form.
 
 if ($positionId <= 0) {
-    redirect('positions.php');
+    redirect('employer/positions.php');
 }
 
 $stmt = db()->prepare('UPDATE positions SET is_open = 0 WHERE position_id = ? AND employer_id = ?');
@@ -33,4 +33,4 @@ if ($changed === 1) {
 } else {
     flash_set('warning', 'That position was not found or was already closed.');
 }
-redirect('positions.php');
+redirect('employer/positions.php');

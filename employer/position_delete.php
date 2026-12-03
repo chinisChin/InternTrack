@@ -10,7 +10,7 @@ require_login();
 require_role('Employer');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-    redirect('positions.php'); // A GET must never delete anything.
+    redirect('employer/positions.php'); // A GET must never delete anything.
 }
 
 csrf_check(); // Deletion changes state, so the POST needs the session token.
@@ -19,7 +19,7 @@ $positionId = (int)($_POST['position_id'] ?? 0);
 $accountId = (int)$_SESSION['account_id']; // Ownership comes from the session, not the form.
 
 if ($positionId <= 0) {
-    redirect('positions.php');
+    redirect('employer/positions.php');
 }
 
 $mysqli = db();
@@ -56,7 +56,7 @@ try {
         $mysqli->rollback();
         $inTransaction = false;
         flash_set('warning', 'That position was not found.');
-        redirect('positions.php');
+        redirect('employer/positions.php');
     }
 
     $mysqli->commit();
@@ -67,7 +67,7 @@ try {
     }
     error_log('Position delete failed: ' . $e->getMessage()); // No raw SQL to the user.
     flash_set('danger', 'The position could not be deleted. Please try again.');
-    redirect('positions.php');
+    redirect('employer/positions.php');
 }
 
 // Step 3: only after a successful commit, remove the PDFs from disk.
@@ -75,4 +75,4 @@ try {
 delete_resume_files($paths);
 
 flash_set('success', 'Position deleted along with ' . count($paths) . ' application(s).');
-redirect('positions.php');
+redirect('employer/positions.php');

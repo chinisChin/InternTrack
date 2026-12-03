@@ -54,12 +54,13 @@ $pageTitle = 'My positions';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section aria-labelledby="positionsHeading">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div>
-            <h1 id="positionsHeading" class="h4 mb-1">My positions</h1>
-            <p class="text-secondary small mb-0">Manage the internships you have posted.</p>
-        </div>
+<?php
+$subtitle = 'Manage your internship postings and review who applied.';
+require __DIR__ . '/../includes/page_greeting.php';
+?>
+
+<section aria-label="My positions">
+    <div class="d-flex justify-content-end mb-3">
         <a class="btn btn-primary" href="<?= e(BASE_URL . '/employer/position_form.php') ?>">
             <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Post a position
         </a>

@@ -83,7 +83,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $update->execute();
             $update->close();
 
-            // Keep the navbar and dashboard greeting in step with the new name.
+            // Keep the navbar and landing-page greeting in step with the new name.
             $_SESSION['display_name'] = trim($values['first_name'] . ' ' . $values['last_name']);
 
             flash_set('success', 'Profile updated.');
@@ -265,7 +265,7 @@ require_once __DIR__ . '/includes/header.php';
                         <button type="submit" class="btn btn-primary">
                             <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Save changes
                         </button>
-                        <a class="btn btn-outline-secondary" href="<?= e(BASE_URL . '/dashboard.php') ?>">Cancel</a>
+                        <a class="btn btn-outline-secondary" href="<?= e(BASE_URL . '/' . home_path()) ?>">Cancel</a>
                     </div>
                 </form>
             </div>

@@ -69,7 +69,7 @@ require_once __DIR__ . '/../includes/header.php';
     <h1 id="appsHeading" class="h4 mb-1">My applications</h1>
     <p class="text-secondary small mb-4">Track every application in one place.</p>
 
-    <form method="get" action="<?= e(BASE_URL . '/student/applications.php') ?>" class="row g-2 mb-4">
+    <form method="get" action="<?= e(BASE_URL . '/student/applications.php') ?>" class="row g-2 mb-4 align-items-end">
         <div class="col-sm-6 col-md-4">
             <label for="status" class="form-label small mb-1">Status</label>
             <select class="form-select form-select-sm" id="status" name="status">
@@ -81,7 +81,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <?php endforeach; ?>
             </select>
         </div>
-        <div class="col-sm-6 col-md-4 d-flex align-items-end gap-2">
+        <div class="col-auto ms-auto d-flex gap-2">
             <button type="submit" class="btn btn-primary btn-sm">
                 <i class="bi bi-funnel me-1" aria-hidden="true"></i>Apply filter
             </button>
@@ -147,20 +147,22 @@ require_once __DIR__ . '/../includes/header.php';
                                 <textarea class="form-control" id="notes<?= $appId ?>"
                                           data-notes-for="<?= $appId ?>" rows="2" maxlength="2000"
                                           placeholder="Add a note about this application."><?= e($notes) ?></textarea>
-                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
-                                    <span class="form-text" id="notesCount<?= $appId ?>" aria-live="polite"></span>
+                                <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                                    <span class="form-text mb-0" id="notesCount<?= $appId ?>" aria-live="polite"></span>
                                     <span class="small text-success" id="notesSaved<?= $appId ?>" aria-live="polite"></span>
-                                    <button type="button" class="btn btn-sm btn-outline-primary save-notes"
-                                            data-application-id="<?= $appId ?>">
-                                        <i class="bi bi-save me-1" aria-hidden="true"></i>Save notes
-                                    </button>
-                                    <?php if ($app['current_status'] === 'Applied'): ?>
-                                        <button type="button" class="btn btn-sm btn-outline-danger withdraw-btn"
-                                                data-application-id="<?= $appId ?>"
-                                                data-position-title="<?= e($app['position_title']) ?>">
-                                            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Withdraw
+                                    <div class="d-flex gap-2 ms-auto">
+                                        <button type="button" class="btn btn-sm btn-outline-primary save-notes"
+                                                data-application-id="<?= $appId ?>">
+                                            <i class="bi bi-save me-1" aria-hidden="true"></i>Save notes
                                         </button>
-                                    <?php endif; ?>
+                                        <?php if ($app['current_status'] === 'Applied'): ?>
+                                            <button type="button" class="btn btn-sm btn-outline-danger withdraw-btn"
+                                                    data-application-id="<?= $appId ?>"
+                                                    data-position-title="<?= e($app['position_title']) ?>">
+                                                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Withdraw
+                                            </button>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
                             </div>
                         </div>

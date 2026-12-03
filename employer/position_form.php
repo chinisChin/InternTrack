@@ -128,7 +128,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $stmt->close();
 
             flash_set('success', $editing ? 'Position updated.' : 'Position posted.');
-            redirect('positions.php'); // Post/Redirect/Get.
+            redirect('employer/positions.php'); // Post/Redirect/Get.
         } catch (mysqli_sql_exception $e) {
             error_log('Position save failed: ' . $e->getMessage()); // Never show raw SQL.
             $errors['general'] = 'The position could not be saved. Please try again.';
@@ -221,6 +221,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <textarea class="form-control<?= invalid_class($errors, 'description') ?>"
                                   id="description" name="description" rows="6" maxlength="5000"
                                   placeholder="Describe the role and any documents to prepare."><?= e($v['description']) ?></textarea>
+                        <div class="form-text">Tip: start a line with <code>##</code> for a heading and <code>-</code> for a bullet.</div>
                         <div class="form-text d-flex justify-content-between">
                             <span>Optional. Other requirements can be arranged outside the system.</span>
                             <span id="descriptionCount" aria-live="polite"></span>

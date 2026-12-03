@@ -5,7 +5,7 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/csrf.php';
 
-require_guest(); // Logged-in users go straight to the dashboard.
+require_guest(); // Logged-in users go straight to their landing page.
 
 $error = '';
 $email = '';
@@ -53,7 +53,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $_SESSION['display_name'] = trim((string)$account['first_name'] . ' ' . (string)$account['last_name']);
 
             flash_set('success', 'Welcome back!');
-            redirect('dashboard.php');
+            redirect(home_path());
         }
     } catch (mysqli_sql_exception $e) {
         error_log('Login query failed: ' . $e->getMessage()); // Raw SQL never reaches the user.

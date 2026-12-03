@@ -5,8 +5,8 @@ require_once __DIR__ . '/includes/auth.php';   // starts the session
 require_once __DIR__ . '/includes/csrf.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-    // A bookmark, link prefetch or accidental GET just returns to the dashboard.
-    redirect('dashboard.php');
+    // A bookmark, link prefetch or accidental GET just returns to the landing page.
+    redirect(home_path());
 }
 
 // Logging out changes state, so it needs the same CSRF token as every other POST.

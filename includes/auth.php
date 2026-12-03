@@ -92,7 +92,7 @@ function require_role(string $role): void
 function require_guest(): void
 {
     if (is_logged_in()) {
-        redirect('dashboard.php');
+        redirect(home_path());
     }
 }
 

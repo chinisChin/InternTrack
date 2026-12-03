@@ -323,17 +323,17 @@ All lists are **paginated, 10 per page** (Section 9), and filters live in the qu
 
 | Page | Behavior |
 |---|---|
-| `index.php` | Redirect: logged in → `dashboard.php`, otherwise `login.php` |
+| `index.php` | Redirect: logged in to their role landing page (`student/positions.php` or `employer/positions.php`), otherwise `login.php` |
 | `register.php` | One form. A role toggle (Student / Employer) shows or hides role-specific fields via JS (DOM requirement). Fields marked `*` are required. Live email-availability check via Fetch. Password min 8 characters + confirm. Show/hide password toggle |
-| `login.php` | Email + password. On any failure show the generic message **"Invalid credentials"**. On success: `session_regenerate_id(true)`, set `$_SESSION['account_id']` and `$_SESSION['role']`, redirect to the dashboard |
+| `login.php` | Email + password. On any failure show the generic message **"Invalid credentials"**. On success: `session_regenerate_id(true)`, set `$_SESSION['account_id']` and `$_SESSION['role']`, redirect to the role landing page |
 | `logout.php` | POST + CSRF. Clear `$_SESSION`, expire the cookie, `session_destroy()`, redirect to login |
-| `dashboard.php` | Role-aware summary cards (see below) and quick links |
 | `profile.php` | Student: edit first name, last name, phone, course, year level. Employer: edit name, job title, phone, and company details (name, industry, location, website). Email and verification are read-only. Includes the **Danger zone → Delete account** |
 | `resume.php?id=` | Gatekeeper that streams the PDF. See Section 8 |
 
-**Dashboard counts** (each is one prepared query, `GROUP BY` / `COUNT`):
-- Student: applications per status (5 cards or one row of badges), total applications, and number of currently open positions.
-- Employer: open positions, closed positions, total applicants, and "awaiting review" (applications with status Applied).
+**Landing pages** (dashboard removed by UI revision):
+
+- Student lands on **Browse Positions** and sees a compact greeting header.
+- Employer lands on **My Positions** and sees a compact greeting header with a Post a position action.
 
 ### Student pages (`/student/`)
 
@@ -355,9 +355,9 @@ All lists are **paginated, 10 per page** (Section 9), and filters live in the qu
 
 ### Navbar (top, Bootstrap, role-aware)
 
-- Brand (the lockup, via `brand.php`) on the left, linking to the dashboard.
-- Student links: Dashboard, Browse Positions, My Applications.
-- Employer links: Dashboard, My Positions, Applicants.
+- Brand (the lockup, via `brand.php`) on the left, linking to the role landing page (or `login.php` when logged out).
+- Student links: Browse Positions, My Applications.
+- Employer links: My Positions, Applicants. All nav links and the user dropdown form one right-aligned group.
 - Right side: a user dropdown with name, Profile, and Log out.
 - Use semantic structure on every page: `<header>` with `<nav>`, `<main>`, `<footer>`.
 
@@ -422,7 +422,7 @@ All JavaScript is vanilla and lives in `assets/js/`. The Fetch endpoints are in 
 ```
 interntrack/
 ├── index.php  register.php  login.php  logout.php
-├── dashboard.php  profile.php  delete_account.php  resume.php
+├── profile.php  delete_account.php  resume.php
 ├── student/    positions.php  position_view.php  apply.php  applications.php
 ├── employer/   positions.php  position_form.php  position_close.php
 │               position_delete.php  applicants.php
@@ -463,7 +463,7 @@ These feed the QA table (Section VII of the documentation):
 1. Register as Student and as Employer (valid data).
 2. Register with a duplicate email → error.
 3. Register with a missing required field → blocked.
-4. Login with valid credentials → dashboard.
+4. Login with valid credentials → role landing page.
 5. Login with invalid credentials → "Invalid credentials".
 6. Open a protected page while logged out → redirected to login.
 7. Student opens an employer page (and the reverse) → 403.
@@ -491,7 +491,7 @@ Test each slice in XAMPP before starting the next.
 |---|---|---|
 | 0 | Folder structure, `includes/` (config, db, helpers `e()`, csrf, auth, header/footer, brand), `app.css` with the palette, logo files copied to `assets/img/` and shown via `brand.php` and the favicon link, schema `.sql` imported | A blank page renders the navbar with correct styling; DB connects |
 | 1 | Register + login + logout + session guards + email-check Fetch | Test cases 1–8 pass |
-| 2 | Profile edit (both roles) + dashboard counts | Profile saves with uppercase rules; dashboard counts are correct |
+| 2 | Profile edit (both roles) + landing page greeting | Profile saves with uppercase rules; greeting shows updated name |
 | 3 | Employer positions: CRUD, close, delete, pagination | Create/edit/close/delete work; ownership enforced |
 | 4 | Student browse + position view + filters + pagination | Hidden rules work; verified badge shows |
 | 5 | Apply with upload + resume gatekeeper | Test cases 9–12, 16 pass |
@@ -517,6 +517,15 @@ Email notifications, admin panel or UI for verification, status history log, mes
 3. Resumes are stored under `storage/` inside the project, protected by `.htaccess`.
 4. Employers do **not** see a student's email or phone (Rule 10 lists name, course, year level, resume, date applied, and status only). Contact is arranged outside the system.
 5. Students see company details (name, industry, location, website, verified badge) but not the employer contact person's personal details.
-6. Dashboard counts, CSRF, and session hardening are included in the build.
+6. CSRF and session hardening are included in the build.
 7. Page size is 10 on every list.
 8. Deleting an employer account removes students' application history for that employer's positions. This matches what already happens when a position is deleted, but students get no warning or notification (notifications are out of scope).
+
+---
+
+## 17. UI revisions (group decisions)
+
+- **Dashboard removed.** There is no `dashboard.php`. After login, students land on **Browse Positions** (`student/positions.php`) and employers land on **My Positions** (`employer/positions.php`). `home_path()` in `includes/helpers.php` resolves the role-aware landing page.
+- **Notes removed from the apply form.** Students add/edit notes only on **My Applications**; new applications store `notes = NULL`.
+- **Landing page greeting.** Both landing pages share `includes/page_greeting.php`: "Welcome, {display_name}" with a "Signed in as {role}" badge on the same line and a muted subtitle below. No hero banner.
+- **Position descriptions.** Descriptions use simple formatting rendered by `render_description()`: `## ` lines become headings, `- ` lines become bullets, other non-empty lines become paragraphs. No raw HTML passes through. One-time scripts `database/description_builder.php` and `database/update_descriptions.php` generate/refresh detailed internship-post descriptions.

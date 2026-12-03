@@ -10,7 +10,7 @@ $extraScripts = $extraScripts ?? [];
 
 <footer class="site-footer border-top bg-white py-4 mt-5">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <span class="text-secondary small">&copy; <?= e(date('Y')) ?> InternTrack · PUP CCIS · COMP 016</span>
+        <span class="text-secondary small">&copy; <?= e(date('Y')) ?> InternTrack · PUP CCIS · COMP 016 · COMP 018</span>
         <span class="text-secondary small">Internship &amp; OJT Application Tracker</span>
     </div>
 </footer>

@@ -56,28 +56,31 @@ require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <section aria-labelledby="positionHeading">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-        <div>
-            <a class="text-decoration-none small" href="<?= e(BASE_URL . '/student/positions.php') ?>">
-                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to positions
-            </a>
-            <h1 id="positionHeading" class="h4 mt-2 mb-1"><?= e($position['position_title']) ?></h1>
-            <p class="text-secondary mb-0">
-                <?= e($position['company_name']) ?>
-                <?php if (!empty($position['is_verified'])): ?>
-                    <span class="badge badge-verified ms-1">
-                        <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Verified Employer
-                    </span>
-                <?php endif; ?>
-            </p>
-        </div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a class="text-decoration-none small" href="<?= e(BASE_URL . '/student/positions.php') ?>">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to positions
+        </a>
         <?php if ($applied): ?>
             <?= status_badge($position['applied_status']) ?>
         <?php elseif ($open && $notPast): ?>
             <span class="badge text-bg-success">Open for applications</span>
+        <?php elseif (!$open): ?>
+            <span class="badge text-bg-secondary">Closed</span>
         <?php else: ?>
-            <span class="badge text-bg-secondary">No longer available</span>
+            <span class="badge text-bg-warning">Past deadline</span>
         <?php endif; ?>
+    </div>
+
+    <div class="mb-3">
+        <h1 id="positionHeading" class="h4 mb-1"><?= e($position['position_title']) ?></h1>
+        <p class="text-secondary mb-0">
+            <?= e($position['company_name']) ?>
+            <?php if (!empty($position['is_verified'])): ?>
+                <span class="badge badge-verified ms-1">
+                    <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Verified Employer
+                </span>
+            <?php endif; ?>
+        </p>
     </div>
 
     <div class="row g-4">
@@ -113,8 +116,8 @@ require_once __DIR__ . '/../includes/header.php';
                     <?php if ($description === ''): ?>
                         <p class="text-secondary mb-0">No description provided.</p>
                     <?php else: ?>
-                        <!-- nl2br(e()) escapes the text first, then adds only our own <br> tags. -->
-                        <p class="mb-0"><?= nl2br(e($description)) ?></p>
+                        <!-- render_description() escapes first, then formats only our small safe subset. -->
+                        <?= render_description($description) ?>
                     <?php endif; ?>
                 </div>
             </div>
@@ -141,18 +144,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <?php endif; ?>
                         </dd>
                     </dl>
-                    <div class="mt-3">
-                        <?php if (!empty($position['is_verified'])): ?>
-                            <span class="badge badge-verified">
-                                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Verified Employer
-                            </span>
-                        <?php else: ?>
-                            <span class="text-secondary small">Not verified</span>
-                        <?php endif; ?>
-                    </div>
-                    <p class="text-secondary small mt-3 mb-0">
-                        Contact details are arranged outside InternTrack.
-                    </p>
+
                 </div>
             </div>
 
@@ -173,16 +165,6 @@ require_once __DIR__ . '/../includes/header.php';
                               enctype="multipart/form-data" novalidate>
                             <?php csrf_field(); ?>
                             <input type="hidden" name="position_id" value="<?= $positionId ?>">
-
-                            <div class="mb-3">
-                                <label for="notes" class="form-label">Notes (optional)</label>
-                                <textarea class="form-control" id="notes" name="notes" rows="4" maxlength="2000"
-                                          placeholder="Anything you want the employer to know."></textarea>
-                                <div class="form-text d-flex justify-content-between">
-                                    <span>Edit your notes any time under My Applications.</span>
-                                    <span id="notesCount" aria-live="polite"></span>
-                                </div>
-                            </div>
 
                             <div class="mb-3">
                                 <label for="resume" class="form-label">Resume (PDF) *</label>

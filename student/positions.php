@@ -100,24 +100,26 @@ $pageTitle = 'Browse positions';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section aria-labelledby="browseHeading">
-    <h1 id="browseHeading" class="h4 mb-1">Browse positions</h1>
-    <p class="text-secondary small mb-4">Open internships from verified and unverified employers.</p>
+<?php
+$subtitle = 'Browse open internships from verified and unverified employers.';
+require __DIR__ . '/../includes/page_greeting.php';
+?>
 
+<section aria-label="Browse positions">
     <div class="card shadow-sm mb-4">
         <div class="card-body p-3">
             <!-- GET form: filters stay in the query string and survive pagination. -->
             <form method="get" action="<?= e(BASE_URL . '/student/positions.php') ?>"
-                  class="row g-2 align-items-end">
-                <div class="col-md-4">
+                  class="row g-3 align-items-end">
+                <div class="col-12 col-lg-4">
                     <label for="keyword" class="form-label small mb-1">Keyword</label>
-                    <input type="text" class="form-control form-control-sm" id="keyword" name="keyword"
+                    <input type="text" class="form-control" id="keyword" name="keyword"
                            maxlength="100" placeholder="Title or company"
                            value="<?= e($keyword) ?>">
                 </div>
-                <div class="col-md-3">
+                <div class="col-12 col-sm-6 col-lg-2">
                     <label for="position_type" class="form-label small mb-1">Position type</label>
-                    <select class="form-select form-select-sm" id="position_type" name="position_type">
+                    <select class="form-select" id="position_type" name="position_type">
                         <option value="">All types</option>
                         <?php foreach (['Required Internship', 'Voluntary Internship'] as $option): ?>
                             <option value="<?= e($option) ?>" <?= $positionType === $option ? 'selected' : '' ?>>
@@ -126,9 +128,9 @@ require_once __DIR__ . '/../includes/header.php';
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-12 col-sm-6 col-lg-2">
                     <label for="work_setup" class="form-label small mb-1">Work setup</label>
-                    <select class="form-select form-select-sm" id="work_setup" name="work_setup">
+                    <select class="form-select" id="work_setup" name="work_setup">
                         <option value="">All setups</option>
                         <?php foreach (['On-site', 'Remote', 'Hybrid'] as $option): ?>
                             <option value="<?= e($option) ?>" <?= $workSetup === $option ? 'selected' : '' ?>>
@@ -137,23 +139,23 @@ require_once __DIR__ . '/../includes/header.php';
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-4 pt-2">
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="has_allowance" name="has_allowance"
+                <div class="col-12 col-sm-6 col-lg-auto d-flex flex-column justify-content-end gap-1">
+                    <div class="form-check mb-0">
+                        <input class="form-check-input border-secondary" type="checkbox" id="has_allowance" name="has_allowance"
                                value="1" <?= !empty($_GET['has_allowance']) ? 'checked' : '' ?>>
-                        <label class="form-check-label small" for="has_allowance">Has allowance</label>
+                        <label class="form-check-label fw-medium text-nowrap" for="has_allowance">Has allowance</label>
                     </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="verified_only" name="verified_only"
+                    <div class="form-check mb-0">
+                        <input class="form-check-input border-secondary" type="checkbox" id="verified_only" name="verified_only"
                                value="1" <?= !empty($_GET['verified_only']) ? 'checked' : '' ?>>
-                        <label class="form-check-label small" for="verified_only">Verified employers only</label>
+                        <label class="form-check-label fw-medium text-nowrap" for="verified_only">Verified employers only</label>
                     </div>
                 </div>
-                <div class="col-md-4 pt-2 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary btn-sm">
-                        <i class="bi bi-funnel me-1" aria-hidden="true"></i>Apply filters
+                <div class="col-12 col-lg-auto ms-lg-auto d-flex gap-2 justify-content-end">
+                    <button type="submit" class="btn btn-primary flex-shrink-0">
+                        <i class="bi bi-funnel me-1" aria-hidden="true"></i>Apply filter
                     </button>
-                    <a class="btn btn-outline-secondary btn-sm"
+                    <a class="btn btn-outline-secondary flex-shrink-0"
                        href="<?= e(BASE_URL . '/student/positions.php') ?>">Clear</a>
                 </div>
             </form>

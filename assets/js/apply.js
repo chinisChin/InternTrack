@@ -10,17 +10,6 @@
     var fileInput = document.getElementById('resume');
     var errorBox = document.getElementById('resumeError');
     var submitButton = document.getElementById('applySubmit');
-    var notes = document.getElementById('notes');
-    var counter = document.getElementById('notesCount');
-
-    function updateCounter() {
-        // textContent keeps server text as plain text, never markup.
-        counter.textContent = notes.value.length + ' / 2000';
-    }
-    if (notes && counter) {
-        notes.addEventListener('input', updateCounter);
-        updateCounter();
-    }
 
     /** Return a friendly problem string, or '' when the chosen file looks valid. */
     function fileProblem() {

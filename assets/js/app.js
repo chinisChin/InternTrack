@@ -3,6 +3,7 @@
  * The server prints the session's CSRF token into <meta name="csrf-token">.
  */
 const IT_CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+const IT_BASE_URL = document.querySelector('meta[name="base-url"]')?.getAttribute('content') || '';
 
 /**
  * Call a JSON API endpoint with the CSRF token attached.
@@ -12,6 +13,11 @@ const IT_CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.getAttr
 async function apiFetch(url, options = {}) {
   const opts = Object.assign({}, options);
   opts.headers = Object.assign({}, options.headers || {});
+
+  // Resolve app-relative URLs (e.g. "api/save_notes.php") from the app base, not the current folder.
+  if (!/^https?:\/\//i.test(url)) {
+    url = IT_BASE_URL.replace(/\/+$/, '') + '/' + url.replace(/^\/+/, '');
+  }
 
   // Every state-changing Fetch must prove it came from one of our pages.
   opts.headers['X-CSRF-Token'] = IT_CSRF_TOKEN;
