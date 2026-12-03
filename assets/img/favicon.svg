@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>InternTrack</title>
+  <defs>
+    <linearGradient id="it-fav-grad" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#3B82F6"/>
+      <stop offset="0.55" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#1E40AF"/>
+    </linearGradient>
+  </defs>
+  <!-- Simplified for 16-32px: no padding waste, bolder shapes -->
+  <rect width="64" height="64" rx="15" fill="url(#it-fav-grad)"/>
+  <circle cx="32" cy="18.5" r="7" fill="#FFFFFF"/>
+  <path d="M23 29.5 H41 V50 L32 43.5 L23 50 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+</svg>

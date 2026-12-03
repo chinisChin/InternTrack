@@ -1,0 +1,58 @@
+/* InternTrack palette and Bootstrap overrides — see SPEC §3. */
+:root {
+  --bs-primary: #2563EB;
+  --bs-primary-rgb: 37, 99, 235;
+  --bs-link-color: #2563EB;
+  --bs-link-color-rgb: 37, 99, 235;
+  --bs-link-hover-color: #1D4ED8;
+  --bs-link-hover-color-rgb: 29, 78, 216;
+  --bs-body-bg: #F8FAFC;
+  --bs-body-color: #1E293B;
+  --bs-border-color: #E2E8F0;
+  --bs-border-radius: 0.5rem;
+  --bs-focus-ring-color: rgba(37, 99, 235, 0.25);
+}
+
+.btn-primary {
+  --bs-btn-bg: #2563EB; --bs-btn-border-color: #2563EB;
+  --bs-btn-hover-bg: #1D4ED8; --bs-btn-hover-border-color: #1D4ED8;
+  --bs-btn-active-bg: #1E40AF; --bs-btn-active-border-color: #1E40AF;
+  --bs-btn-disabled-bg: #2563EB; --bs-btn-disabled-border-color: #2563EB;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #2563EB; --bs-btn-border-color: #2563EB;
+  --bs-btn-hover-bg: #2563EB; --bs-btn-hover-border-color: #2563EB;
+  --bs-btn-active-bg: #1D4ED8; --bs-btn-active-border-color: #1D4ED8;
+}
+
+/* Status badges: soft background with dark, readable text. */
+.status-badge {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.status-applied   { background-color: #DBEAFE; color: #1E40AF; }
+.status-interview { background-color: #FEF3C7; color: #92400E; }
+.status-accepted  { background-color: #DCFCE7; color: #166534; }
+.status-rejected  { background-color: #FEE2E2; color: #991B1B; }
+.status-withdrawn { background-color: #F1F5F9; color: #475569; }
+
+/* Deliberately different from the soft status badges: solid blue, white text. */
+.badge-verified {
+  background-color: #2563EB;
+  color: #FFFFFF;
+}
+
+/* Light polish: subtle elevation on cards and a clean line under the navbar. */
+.card {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.navbar {
+  border-bottom-color: #E2E8F0;
+}
+
+.site-header .navbar-brand img {
+  display: block;
+}
