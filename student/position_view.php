@@ -51,6 +51,7 @@ $website = trim((string)($position['website'] ?? ''));
 $safeWebsite = $website !== '' && preg_match('/^https?:\/\//i', $website) === 1;
 
 $pageTitle = $position['position_title'];
+$extraScripts = ['assets/js/apply.js']; // Client-side file checks before the upload is sent.
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
@@ -160,17 +161,41 @@ require_once __DIR__ . '/../includes/header.php';
                     <?php if ($applied): ?>
                         <?= status_badge($position['applied_status']) ?>
                         <p class="text-secondary small mt-2 mb-0">
-                            You have already applied to this position.
+                            You have already applied to this position, including any withdrawn
+                            application. You cannot apply again.
                         </p>
+                    <?php elseif (!$open || !$notPast): ?>
+                        <p class="text-secondary small mb-0">This position is no longer accepting applications.</p>
                     <?php else: ?>
-                        <!-- APPLY FORM: added in Slice 5 -->
-                        <?php if ($open && $notPast): ?>
-                            <p class="text-secondary small mb-0">
-                                The application form will be available in the next build step.
-                            </p>
-                        <?php else: ?>
-                            <p class="text-secondary small mb-0">This position is no longer accepting applications.</p>
-                        <?php endif; ?>
+                        <h2 class="h6 mb-3">Apply for this position</h2>
+                        <form id="applyForm" method="post"
+                              action="<?= e(BASE_URL . '/student/apply.php') ?>"
+                              enctype="multipart/form-data" novalidate>
+                            <?php csrf_field(); ?>
+                            <input type="hidden" name="position_id" value="<?= $positionId ?>">
+
+                            <div class="mb-3">
+                                <label for="notes" class="form-label">Notes (optional)</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="4" maxlength="2000"
+                                          placeholder="Anything you want the employer to know."></textarea>
+                                <div class="form-text d-flex justify-content-between">
+                                    <span>Edit your notes any time under My Applications.</span>
+                                    <span id="notesCount" aria-live="polite"></span>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="resume" class="form-label">Resume (PDF) *</label>
+                                <input type="file" class="form-control" id="resume" name="resume"
+                                       accept="application/pdf" required>
+                                <div id="resumeError" class="small text-danger mt-1" role="alert" aria-live="polite"></div>
+                                <div class="form-text">PDF only, up to 2 MB. Your resume is attached once.</div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100" id="applySubmit">
+                                <i class="bi bi-send me-1" aria-hidden="true"></i>Submit application
+                            </button>
+                        </form>
                     <?php endif; ?>
                 </div>
             </div>
