@@ -98,6 +98,33 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $profile = array_merge($profile, $values);
 }
 
+// Live counts for the delete confirmation, scoped to this account only.
+$positionCount = 0;
+$applicationCount = 0;
+if ($role === 'Student') {
+    $stmt = db()->prepare('SELECT COUNT(*) AS total FROM applications WHERE student_id = ?');
+    $stmt->bind_param('i', $accountId);
+    $stmt->execute();
+    $applicationCount = (int)$stmt->get_result()->fetch_assoc()['total'];
+    $stmt->close();
+} elseif ($role === 'Employer') {
+    $stmt = db()->prepare('SELECT COUNT(*) AS total FROM positions WHERE employer_id = ?');
+    $stmt->bind_param('i', $accountId);
+    $stmt->execute();
+    $positionCount = (int)$stmt->get_result()->fetch_assoc()['total'];
+    $stmt->close();
+
+    $stmt = db()->prepare(
+        'SELECT COUNT(*) AS total FROM applications a
+         JOIN positions p ON p.position_id = a.position_id
+         WHERE p.employer_id = ?'
+    );
+    $stmt->bind_param('i', $accountId);
+    $stmt->execute();
+    $applicationCount = (int)$stmt->get_result()->fetch_assoc()['total'];
+    $stmt->close();
+}
+
 $pageTitle = 'My profile';
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -239,6 +266,72 @@ require_once __DIR__ . '/includes/header.php';
                             <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Save changes
                         </button>
                         <a class="btn btn-outline-secondary" href="<?= e(BASE_URL . '/dashboard.php') ?>">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-danger shadow-sm mt-4">
+            <div class="card-header bg-white border-danger-subtle py-3">
+                <h2 class="h6 mb-0 text-danger">
+                    <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Danger zone
+                </h2>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-secondary small mb-3">
+                    Account deletion is permanent. Your profile and everything below it are removed.
+                </p>
+                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal"
+                        data-bs-target="#deleteAccountModal">
+                    Delete my account
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- The modal states the real live counts so the user knows exactly what will be removed. -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1"
+     aria-labelledby="deleteAccountLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="deleteAccountLabel">Delete my account</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger" role="alert">
+                    <?php if ($role === 'Student'): ?>
+                        This will permanently delete your account, your profile, and
+                        <strong><?= e($applicationCount) ?></strong>
+                        <?= $applicationCount === 1 ? 'application' : 'applications' ?>
+                        with their resume files.
+                    <?php else: ?>
+                        This will permanently delete your account, your profile,
+                        <strong><?= e($positionCount) ?></strong>
+                        <?= $positionCount === 1 ? 'position' : 'positions' ?>, and
+                        <strong><?= e($applicationCount) ?></strong>
+                        <?= $applicationCount === 1 ? 'application' : 'applications' ?>
+                        from students with their resume files.
+                    <?php endif; ?>
+                    This cannot be undone.
+                </div>
+
+                <form method="post" action="<?= e(BASE_URL . '/delete_account.php') ?>">
+                    <?php csrf_field(); ?>
+                    <div class="mb-3">
+                        <label for="current_password" class="form-label">Current password *</label>
+                        <input type="password" class="form-control" id="current_password"
+                               name="current_password" required autocomplete="current-password">
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirm_delete" class="form-label">Type DELETE to confirm *</label>
+                        <input type="text" class="form-control" id="confirm_delete" name="confirm_delete"
+                               required autocomplete="off" placeholder="DELETE">
+                    </div>
+                    <div class="d-flex gap-2 justify-content-end">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Delete my account</button>
                     </div>
                 </form>
             </div>
