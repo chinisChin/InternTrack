@@ -12,7 +12,7 @@ date_default_timezone_set('Asia/Manila');
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 const DB_HOST = '127.0.0.1';
-const DB_PORT = 3307;                    // This XAMPP MySQL runs on 3307, NOT the default 3306.
+const DB_PORT = 3306;                    // This XAMPP MySQL runs on 3307, NOT the default 3306.
 const DB_USER = 'root';
 const DB_PASS = '';
 const DB_NAME = 'interntrack_db';
