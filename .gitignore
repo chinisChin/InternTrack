@@ -1,0 +1,3 @@
+# Demo resume PDFs are generated locally by database/seed.php with random filenames.
+# Keep the directory (and its .gitkeep) in the repo, but not the generated files.
+/storage/resumes/*.pdf

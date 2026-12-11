@@ -17,7 +17,8 @@ $extraScripts = $extraScripts ?? [];
 
 <!-- Bootstrap's bundle supplies the dropdown and modal JavaScript used across the app. -->
 <script src="<?= e(BASE_URL . '/assets/vendor/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
-<script src="<?= e(BASE_URL . '/assets/js/app.js') ?>"></script>
+<!-- ?v=2 busts browsers that cached app.js before the password toggles moved here. -->
+<script src="<?= e(BASE_URL . '/assets/js/app.js?v=2') ?>"></script>
 <?php
 if (is_array($extraScripts)) {
     foreach ($extraScripts as $script) {
