@@ -261,36 +261,54 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
                     <?php endif; ?>
 
-                    <div class="d-flex gap-2 mt-4">
+                    <div class="d-flex flex-wrap gap-2 mt-4 align-items-center">
                         <button type="submit" class="btn btn-primary">
                             <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Save changes
                         </button>
                         <a class="btn btn-outline-secondary" href="<?= e(BASE_URL . '/' . home_path()) ?>">Cancel</a>
+                        <button type="button" class="btn btn-outline-danger ms-auto" data-bs-toggle="modal"
+                                data-bs-target="#deleteAccountConfirmModal">
+                            Delete my account
+                        </button>
                     </div>
                 </form>
             </div>
         </div>
 
-        <div class="card border-danger shadow-sm mt-4">
-            <div class="card-header bg-white border-danger-subtle py-3">
-                <h2 class="h6 mb-0 text-danger">
-                    <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Danger zone
-                </h2>
+    </div>
+</div>
+
+<!-- First step: an explicit yes/no confirmation before the typed-delete modal. -->
+<div class="modal fade" id="deleteAccountConfirmModal" tabindex="-1"
+     aria-labelledby="deleteAccountConfirmLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="deleteAccountConfirmLabel">Delete account?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="card-body p-4">
-                <p class="text-secondary small mb-3">
-                    Account deletion is permanent. Your profile and everything below it are removed.
+            <div class="modal-body">
+                <p class="fs-5 mb-2">Are you sure you want to delete this account?</p>
+                <p class="text-secondary small mb-0">
+                    <?php if ($role === 'Student'): ?>
+                        This will permanently delete your profile, your applications, and any uploaded resumes.
+                    <?php else: ?>
+                        This will permanently delete your profile, your job positions, and all student
+                        applications (including their resumes).
+                    <?php endif; ?>
+                    This action can't be undone.
                 </p>
-                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal"
-                        data-bs-target="#deleteAccountModal">
-                    Delete my account
-                </button>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">No, keep account</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal" data-bs-toggle="modal"
+                        data-bs-target="#deleteAccountModal">Yes, continue</button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- The modal states the real live counts so the user knows exactly what will be removed. -->
+<!-- The final modal states the real live counts so the user knows exactly what will be removed. -->
 <div class="modal fade" id="deleteAccountModal" tabindex="-1"
      aria-labelledby="deleteAccountLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -321,8 +339,15 @@ require_once __DIR__ . '/includes/header.php';
                     <?php csrf_field(); ?>
                     <div class="mb-3">
                         <label for="current_password" class="form-label">Current password *</label>
-                        <input type="password" class="form-control" id="current_password"
-                               name="current_password" required autocomplete="current-password">
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="current_password"
+                                   name="current_password" required autocomplete="current-password">
+                            <button class="btn btn-outline-secondary" type="button"
+                                    data-password-toggle="current_password" aria-label="Show password"
+                                    aria-pressed="false">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label for="confirm_delete" class="form-label">Type DELETE to confirm *</label>

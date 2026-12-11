@@ -36,27 +36,6 @@ function bindUppercase() {
     });
 }
 
-/** Swap a password input between hidden and visible without ever using innerHTML. */
-function bindPasswordToggles() {
-    document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
-        button.addEventListener('click', function () {
-            const input = document.getElementById(button.dataset.passwordToggle);
-            if (!input) return;
-
-            const revealing = input.type === 'password';
-            input.type = revealing ? 'text' : 'password';
-
-            const icon = button.querySelector('i');
-            if (icon) {
-                icon.classList.toggle('bi-eye', revealing);
-                icon.classList.toggle('bi-eye-slash', !revealing);
-            }
-            button.setAttribute('aria-pressed', revealing ? 'true' : 'false');
-            button.setAttribute('aria-label', revealing ? 'Hide password' : 'Show password');
-        });
-    });
-}
-
 /** Advisory email check. The server re-checks everything, so this never blocks submit. */
 function bindEmailCheck() {
     const email = document.getElementById('email');
@@ -99,6 +78,5 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     applyRole();
     bindUppercase();
-    bindPasswordToggles();
     bindEmailCheck();
 });
